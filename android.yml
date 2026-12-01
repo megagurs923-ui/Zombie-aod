@@ -1,0 +1,28 @@
+name: Build Zombie Duo Solo APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Import project resources
+        run: godot --headless --editor --path . --quit
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/ZombieDuo_Solo.apk
+          test -s build/ZombieDuo_Solo.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZombieDuo-Solo-Android-APK
+          path: build/ZombieDuo_Solo.apk
+          if-no-files-found: error
